@@ -10,7 +10,7 @@ const siteMetadata = {
   siteRepo: 'https://github.com/curt-mitch/personal_blog',
   siteLogo: '/static/images/logo.png',
   socialBanner: '/static/images/marvelous-balance-logo.png',
-  // mastodon: 'https://mastodon.social/@mastodonuser',
+  mastodon: 'https://hachyderm.io/@curt_mitch',
   email: 'curtis@curt-mitch.com',
   github: 'https://github.com/curt-mitch',
   gitlab: 'https://gitlab.com/curt-mitch',
