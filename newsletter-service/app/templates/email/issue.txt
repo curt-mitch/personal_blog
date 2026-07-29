@@ -1,0 +1,8 @@
+{{ subject }}
+{{ site_name }} — {{ site_url }}
+
+{{ content_text }}
+
+---
+You're receiving this because you subscribed at {{ site_name }} ({{ site_url }}).
+Unsubscribe: {{ unsubscribe_url }}

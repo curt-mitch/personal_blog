@@ -1,4 +1,4 @@
-import { Mail, Github, Gitlab, Facebook, Youtube, Linkedin, Twitter, Mastodon } from './icons'
+import { Mail, Github, Gitlab, Facebook, Youtube, Linkedin, Twitter, Mastodon, Rss } from './icons'
 
 const components = {
   mail: Mail,
@@ -9,6 +9,7 @@ const components = {
   linkedin: Linkedin,
   twitter: Twitter,
   mastodon: Mastodon,
+  rss: Rss,
 }
 
 type SocialIconProps = {

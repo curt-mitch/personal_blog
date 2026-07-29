@@ -1,0 +1,7 @@
+Confirm your subscription to {{ site_name }}
+
+Thanks for subscribing. Please confirm your email address to start receiving new posts:
+
+{{ confirm_url }}
+
+If you didn't request this, you can safely ignore this email — you won't be subscribed.

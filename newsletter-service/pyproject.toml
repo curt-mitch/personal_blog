@@ -1,0 +1,44 @@
+[project]
+name = "newsletter-service"
+version = "0.1.0"
+description = "Standalone Postmark-backed newsletter service (double opt-in) for A Marvelous Balance"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "gunicorn>=22.0",
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.29",
+    "alembic>=1.13",
+    "jinja2>=3.1",
+    "httpx>=0.27",
+    "itsdangerous>=2.2",
+    "pydantic[email]>=2.7",
+    "pydantic-settings>=2.3",
+    "slowapi>=0.1.9",
+    "python-multipart>=0.0.9",
+    "markdown-it-py>=3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "aiosqlite>=0.20",
+    "respx>=0.21",
+]
+
+[project.scripts]
+newsletter-send = "app.send:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "-q"
+testpaths = ["tests"]

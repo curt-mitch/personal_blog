@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /></head>
+<body style="margin:0;padding:0;background:#f4f4f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;padding:32px;">
+        <tr><td>
+          <p style="font-size:13px;color:#737373;margin:0 0 8px;">
+            <a href="{{ site_url }}" style="color:#737373;text-decoration:none;">{{ site_name }}</a>
+          </p>
+          <div style="font-size:16px;line-height:1.7;color:#171717;">
+            {{ content_html | safe }}
+          </div>
+          <hr style="border:none;border-top:1px solid #e5e5e5;margin:32px 0 16px;" />
+          <p style="font-size:12px;line-height:1.6;color:#a3a3a3;margin:0;">
+            You're receiving this because you subscribed at
+            <a href="{{ site_url }}" style="color:#a3a3a3;">{{ site_name }}</a>.
+            <br />
+            <a href="{{ unsubscribe_url }}" style="color:#a3a3a3;">Unsubscribe</a>
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
