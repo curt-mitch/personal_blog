@@ -8,5 +8,4 @@ venv/
 .mypy_cache/
 .ruff_cache/
 *.sqlite3
-uv.lock
 dist/

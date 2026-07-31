@@ -16,7 +16,9 @@ class Base(DeclarativeBase):
 
 _settings = get_settings()
 
-engine = create_async_engine(_settings.sqlalchemy_url, pool_pre_ping=True)
+engine = create_async_engine(
+    _settings.sqlalchemy_url, pool_pre_ping=True, connect_args=_settings.db_connect_args
+)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 

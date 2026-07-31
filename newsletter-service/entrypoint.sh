@@ -6,9 +6,13 @@ echo "Running database migrations..."
 alembic upgrade head
 
 echo "Starting server..."
+# --forwarded-allow-ips="*" trusts the platform's proxy so X-Forwarded-For is
+# honored and request.client.host reflects the real client IP (needed for
+# per-client rate limiting behind DigitalOcean's load balancer).
 exec gunicorn app.main:app \
   --worker-class uvicorn.workers.UvicornWorker \
   --workers "${WEB_CONCURRENCY:-2}" \
   --bind "0.0.0.0:${PORT:-8000}" \
+  --forwarded-allow-ips="${FORWARDED_ALLOW_IPS:-*}" \
   --access-logfile - \
   --error-logfile -

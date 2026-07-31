@@ -1,5 +1,6 @@
 import base64
 import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import Depends, FastAPI, Form, Header, Request
@@ -68,6 +69,18 @@ def _wants_json(accept: str | None) -> bool:
     return bool(accept and "application/json" in accept)
 
 
+def _within_resend_cooldown(sub, settings: Settings) -> bool:
+    """True if a confirmation was sent to this address within the cooldown window."""
+    last = sub.confirmation_sent_at
+    if last is None:
+        return False
+    # SQLite returns naive datetimes; treat any naive value as UTC.
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=timezone.utc)
+    window = timedelta(seconds=settings.confirmation_resend_cooldown_seconds)
+    return datetime.now(timezone.utc) - last < window
+
+
 # --------------------------------------------------------------------------- #
 # Health + embeddable form
 # --------------------------------------------------------------------------- #
@@ -119,8 +132,11 @@ async def subscribe(
     try:
         sub = await crud.upsert_pending(session, valid, source="website")
 
-        # Already-confirmed addresses don't get another confirmation email.
-        if sub.status == SubscriberStatus.pending.value:
+        # Send a confirmation only for pending addresses, and not if we already
+        # sent one recently (anti-bombing cooldown). Already-confirmed addresses
+        # never get another email. The response is identical eitherway, so no
+        # signal leaks about whether/when a confirmation was sent.
+        if sub.status == SubscriberStatus.pending.value and not _within_resend_cooldown(sub, settings):
             token = make_token(valid, PURPOSE_CONFIRM)
             confirm_url = f"{settings.public_base_url}/confirm?token={token}"
             subject, html_body, text_body = confirmation_email(
@@ -129,6 +145,7 @@ async def subscribe(
             await send_transactional(
                 to=valid, subject=subject, html_body=html_body, text_body=text_body, settings=settings
             )
+            sub.confirmation_sent_at = datetime.now(timezone.utc)
     except PostmarkError as exc:
         # Postmark is the failing dependency, so don't try to alert through it —
         # the durable error log is the record of record.

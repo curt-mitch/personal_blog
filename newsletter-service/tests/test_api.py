@@ -58,16 +58,38 @@ async def test_invalid_confirm_token_rejected(client):
 
 
 @pytest.mark.asyncio
-async def test_duplicate_subscribe_is_idempotent(client, sent_emails, session_factory):
+async def test_duplicate_subscribe_is_idempotent_and_rate_limited(client, sent_emails, session_factory):
     await client.post("/subscribe", json={"email": "carol@example.com"},
                       headers={"Accept": "application/json"})
+    # Immediate re-subscribe: still one row, and NO second email (resend cooldown).
     await client.post("/subscribe", json={"email": "carol@example.com"},
                       headers={"Accept": "application/json"})
 
     async with session_factory() as s:
         rows = (await s.execute(select(Subscriber).where(Subscriber.email == "carol@example.com"))).scalars().all()
-    assert len(rows) == 1  # one row
-    assert len(sent_emails) == 2  # re-sent confirmation
+    assert len(rows) == 1
+    assert len(sent_emails) == 1  # confirmation not re-sent within the cooldown window
+
+
+@pytest.mark.asyncio
+async def test_confirmation_resends_after_cooldown(client, sent_emails, session_factory):
+    from datetime import datetime, timedelta, timezone
+
+    await client.post("/subscribe", json={"email": "nora@example.com"},
+                      headers={"Accept": "application/json"})
+    assert len(sent_emails) == 1
+
+    # Simulate the cooldown elapsing by backdating confirmation_sent_at.
+    async with session_factory() as s:
+        sub = (await s.execute(
+            select(Subscriber).where(Subscriber.email == "nora@example.com")
+        )).scalar_one()
+        sub.confirmation_sent_at = datetime.now(timezone.utc) - timedelta(hours=1)
+        await s.commit()
+
+    await client.post("/subscribe", json={"email": "nora@example.com"},
+                      headers={"Accept": "application/json"})
+    assert len(sent_emails) == 2  # resent after cooldown expired
 
 
 @pytest.mark.asyncio

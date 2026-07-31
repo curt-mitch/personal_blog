@@ -1,7 +1,11 @@
 from functools import lru_cache
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# libpq-style params asyncpg does NOT accept as connect kwargs; handled via ssl arg.
+_LIBPQ_SSL_KEYS = {"sslmode", "ssl", "channel_binding"}
 
 
 class Settings(BaseSettings):
@@ -35,9 +39,11 @@ class Settings(BaseSettings):
     site_url: str = "https://curt-mitch.com"
 
     confirm_token_max_age_hours: int = Field(default=72, ge=1)
+    # Don't re-send a confirmation email to the same pending address within this
+    # window — limits confirmation-email abuse / bombing.
+    confirmation_resend_cooldown_seconds: int = Field(default=600, ge=0)
 
-    @property
-    def sqlalchemy_url(self) -> str:
+    def _driver_url(self) -> str:
         """Normalise a plain postgres URL (e.g. from DO) to the asyncpg driver."""
         url = self.database_url
         if url.startswith("postgres://"):
@@ -45,6 +51,31 @@ class Settings(BaseSettings):
         if url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
         return url
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """asyncpg URL with libpq-only params (e.g. sslmode) stripped — asyncpg
+        takes SSL via connect_args instead (see db_connect_args)."""
+        url = self._driver_url()
+        parts = urlsplit(url)
+        if not parts.scheme.startswith("postgresql"):
+            return url  # e.g. sqlite:/// — leave untouched
+        kept = [(k, v) for k, v in parse_qsl(parts.query) if k not in _LIBPQ_SSL_KEYS]
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment))
+
+    @property
+    def db_connect_args(self) -> dict:
+        """Translate a sslmode/ssl query param into asyncpg's ``ssl`` connect arg.
+
+        DigitalOcean managed Postgres injects ``?sslmode=require``; asyncpg rejects
+        ``sslmode`` as a kwarg but accepts the same values via ``ssl=``.
+        """
+        parts = urlsplit(self._driver_url())
+        if not parts.scheme.startswith("postgresql"):
+            return {}
+        q = dict(parse_qsl(parts.query))
+        mode = q.get("sslmode") or q.get("ssl")
+        return {"ssl": mode} if mode else {}
 
     @property
     def cors_origins(self) -> list[str]:
