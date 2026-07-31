@@ -106,6 +106,9 @@ const NewsletterSignup = ({ title = 'Subscribe to the newsletter' }: { title?: s
           {message}
         </div>
       )}
+      <p className="w-72 pt-2 text-xs text-gray-500 dark:text-gray-400 sm:w-96">
+        No tracking, no spam — unsubscribe anytime with one click.
+      </p>
     </div>
   )
 }

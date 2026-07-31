@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: newsletter
       POSTGRES_DB: newsletter
     ports:
-      - "5433:5433"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,6 +22,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://newsletter:newsletter@db:5432/newsletter
       PUBLIC_BASE_URL: http://localhost:8001
+      PORT: "8001"
     ports:
       - "8001:8001"
     depends_on:

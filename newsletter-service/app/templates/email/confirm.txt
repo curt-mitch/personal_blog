@@ -4,4 +4,7 @@ Thanks for subscribing. Please confirm your email address to start receiving new
 
 {{ confirm_url }}
 
+A note on privacy: we don't track opens or clicks, and every newsletter includes a one-click
+unsubscribe link. Your email is only used to send you posts.
+
 If you didn't request this, you can safely ignore this email — you won't be subscribed.

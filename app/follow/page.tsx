@@ -29,7 +29,8 @@ export default function Follow() {
           </h2>
           <p className="mt-2 max-w-2xl text-gray-600 dark:text-gray-400">
             Get new posts delivered to your inbox. It&apos;s double opt-in (you&apos;ll confirm via
-            a link), and every email has a one-click unsubscribe. No spam, ever.
+            a link). I don&apos;t track opens or clicks and never share your email — it&apos;s only
+            used to send you posts, and every email has a one-click unsubscribe. No spam, ever.
           </p>
           <div className="mt-4">
             <NewsletterSignup title="Subscribe by email" />

@@ -43,6 +43,9 @@ async def send_transactional(
         "HtmlBody": html_body,
         "TextBody": text_body,
         "MessageStream": settings.postmark_transactional_stream,
+        # No reader tracking: no open pixel, no link rewriting.
+        "TrackOpens": False,
+        "TrackLinks": "None",
     }
     if settings.reply_to_email:
         payload["ReplyTo"] = settings.reply_to_email
@@ -73,6 +76,9 @@ def build_broadcast_message(
         "HtmlBody": html_body,
         "TextBody": text_body,
         "MessageStream": settings.postmark_broadcast_stream,
+        # No reader tracking: no open pixel, no link rewriting.
+        "TrackOpens": False,
+        "TrackLinks": "None",
         "Headers": [
             {"Name": "List-Unsubscribe", "Value": f"<{unsubscribe_url}>"},
             {"Name": "List-Unsubscribe-Post", "Value": "List-Unsubscribe=One-Click"},

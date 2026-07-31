@@ -5,4 +5,5 @@
 
 ---
 You're receiving this because you subscribed at {{ site_name }} ({{ site_url }}).
-Unsubscribe: {{ unsubscribe_url }}
+We don't track opens or clicks.
+Unsubscribe with one click: {{ unsubscribe_url }}

@@ -226,7 +226,10 @@ async def confirm(
         render(
             "message.html",
             title="You're subscribed! 🎉",
-            body=f"Thanks for confirming. You'll now receive {settings.site_name} in your inbox.",
+            body=(
+                f"Thanks for confirming. You'll now receive {settings.site_name} in your inbox. "
+                "We don't track opens or clicks, and every email has a one-click unsubscribe link."
+            ),
             settings=settings,
         )
     )
