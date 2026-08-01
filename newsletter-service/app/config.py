@@ -38,6 +38,16 @@ class Settings(BaseSettings):
     site_name: str = "A Marvelous Balance"
     site_url: str = "https://curt-mitch.com"
 
+    # Backups (Layer 1: encrypted logical dumps to object storage)
+    backup_public_key: str | None = None  # base64 NaCl X25519 public key (encrypt-only)
+    backup_prefix: str = "newsletter-backups"
+    backup_schedule: str = "03:00"  # UTC HH:MM for the scheduler worker
+    spaces_bucket: str | None = None
+    spaces_region: str | None = None
+    spaces_endpoint: str | None = None  # defaults to https://<region>.digitaloceanspaces.com
+    spaces_key: str | None = None
+    spaces_secret: str | None = None
+
     confirm_token_max_age_hours: int = Field(default=72, ge=1)
     # Don't re-send a confirmation email to the same pending address within this
     # window — limits confirmation-email abuse / bombing.
@@ -84,6 +94,14 @@ class Settings(BaseSettings):
     @property
     def confirm_token_max_age_seconds(self) -> int:
         return self.confirm_token_max_age_hours * 3600
+
+    @property
+    def spaces_endpoint_url(self) -> str | None:
+        if self.spaces_endpoint:
+            return self.spaces_endpoint
+        if self.spaces_region:
+            return f"https://{self.spaces_region}.digitaloceanspaces.com"
+        return None
 
 
 @lru_cache

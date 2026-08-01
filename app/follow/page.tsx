@@ -29,8 +29,13 @@ export default function Follow() {
           </h2>
           <p className="mt-2 max-w-2xl text-gray-600 dark:text-gray-400">
             Get new posts delivered to your inbox. It&apos;s double opt-in (you&apos;ll confirm via
-            a link). I don&apos;t track opens or clicks and never share your email — it&apos;s only
-            used to send you posts, and every email has a one-click unsubscribe. No spam, ever.
+            a link). I don&apos;t track opens or clicks, and I&apos;ll never sell, share, or forward
+            your email — it&apos;s only used to send you posts, and unsubscribing (one click)
+            permanently deletes it. No spam, ever. See the{' '}
+            <a href="/privacy" className="text-primary-500 hover:text-primary-600">
+              privacy promise
+            </a>
+            .
           </p>
           <div className="mt-4">
             <NewsletterSignup title="Subscribe by email" />

@@ -107,7 +107,11 @@ const NewsletterSignup = ({ title = 'Subscribe to the newsletter' }: { title?: s
         </div>
       )}
       <p className="w-72 pt-2 text-xs text-gray-500 dark:text-gray-400 sm:w-96">
-        No tracking, no spam — unsubscribe anytime with one click.
+        No tracking, no spam, never sold or shared — unsubscribe (one click) deletes your email.{' '}
+        <a href="/privacy" className="underline hover:text-primary-500">
+          Privacy
+        </a>
+        .
       </p>
     </div>
   )

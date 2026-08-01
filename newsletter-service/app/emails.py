@@ -11,6 +11,7 @@ def confirmation_email(*, confirm_url: str, settings: Settings) -> tuple[str, st
         "confirm_url": confirm_url,
         "site_name": settings.site_name,
         "site_url": settings.site_url,
+        "privacy_url": f"{settings.site_url}/privacy",
     }
     html_body = render("email/confirm.html", **ctx)
     text_body = render("email/confirm.txt", **ctx)
@@ -37,6 +38,7 @@ def issue_email(
         "unsubscribe_url": unsubscribe_url,
         "site_name": settings.site_name,
         "site_url": settings.site_url,
+        "privacy_url": f"{settings.site_url}/privacy",
     }
     html_body = render("email/issue.html", **ctx)
     text_body = render("email/issue.txt", **ctx)

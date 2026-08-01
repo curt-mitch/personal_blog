@@ -135,10 +135,10 @@ async def test_unsubscribe_flips_status(client, sent_emails, session_factory):
     unsub_token = make_token("erin@example.com", PURPOSE_UNSUBSCRIBE)
     resp = await client.get(f"/unsubscribe?token={unsub_token}")
     assert resp.status_code == 200
+    assert "deleted" in resp.text.lower()
 
-    sub = await _get(session_factory, "erin@example.com")
-    assert sub.status == SubscriberStatus.unsubscribed.value
-    assert sub.unsubscribed_at is not None
+    # Hard delete: the row is gone entirely, not just flagged.
+    assert await _get(session_factory, "erin@example.com") is None
 
 
 @pytest.mark.asyncio
@@ -176,7 +176,7 @@ async def test_webhook_requires_auth(client):
 
 
 @pytest.mark.asyncio
-async def test_webhook_bounce_marks_bounced(client, sent_emails, session_factory):
+async def test_webhook_bounce_deletes_subscriber(client, sent_emails, session_factory):
     await client.post("/subscribe", json={"email": "frank@example.com"},
                       headers={"Accept": "application/json"})
     auth = base64.b64encode(b"postmark:test-webhook-secret").decode()
@@ -186,5 +186,5 @@ async def test_webhook_bounce_marks_bounced(client, sent_emails, session_factory
         headers={"Authorization": f"Basic {auth}"},
     )
     assert resp.status_code == 204
-    sub = await _get(session_factory, "frank@example.com")
-    assert sub.status == SubscriberStatus.bounced.value
+    # Suppression signals erase the address entirely.
+    assert await _get(session_factory, "frank@example.com") is None

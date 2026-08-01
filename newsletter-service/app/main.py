@@ -13,6 +13,7 @@ from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import crud
+from app.access_log import access_log_middleware
 from app.alerts import notify_admin
 from app.config import Settings, get_settings
 from app.db import get_session
@@ -49,6 +50,9 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+# Privacy-preserving access log (hashed client IP, path only). The default
+# uvicorn access log (raw IP + full request line) is disabled in entrypoint.sh.
+app.middleware("http")(access_log_middleware)
 
 _email_adapter = TypeAdapter(EmailStr)
 
@@ -260,8 +264,11 @@ async def _do_unsubscribe(token: str, session: AsyncSession, settings: Settings)
         email = read_token(token, PURPOSE_UNSUBSCRIBE)
     except TokenError:
         return False, "This unsubscribe link is invalid."
-    await crud.unsubscribe(session, email)
-    return True, f"You've been unsubscribed from {settings.site_name}. Sorry to see you go!"
+    await crud.delete_by_email(session, email)
+    return True, (
+        f"You've been unsubscribed from {settings.site_name} and your email has been "
+        "permanently deleted from our list. Sorry to see you go!"
+    )
 
 
 @app.get("/unsubscribe", response_class=HTMLResponse)
@@ -322,11 +329,10 @@ async def postmark_webhook(
     if not email:
         return Response(status_code=204)
 
-    if record_type == "Bounce":
-        await crud.mark_status(session, email, SubscriberStatus.bounced)
-    elif record_type == "SpamComplaint":
-        await crud.mark_status(session, email, SubscriberStatus.complained)
-    elif record_type == "SubscriptionChange":
-        if payload.get("SuppressSending"):
-            await crud.mark_status(session, email, SubscriberStatus.unsubscribed)
+    # Any suppression signal (unsubscribe, hard bounce, spam complaint) removes
+    # the address entirely — we keep no record, per the privacy statement.
+    if record_type in ("Bounce", "SpamComplaint"):
+        await crud.delete_by_email(session, email)
+    elif record_type == "SubscriptionChange" and payload.get("SuppressSending"):
+        await crud.delete_by_email(session, email)
     return Response(status_code=204)

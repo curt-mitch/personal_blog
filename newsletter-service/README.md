@@ -142,6 +142,50 @@ If `ADMIN_EMAIL` is set, non-Postmark failures also send a best-effort alert
 email (skipped when Postmark itself is the failure, since that send would fail
 too — the `error_events` record still captures it).
 
+## Backups & disaster recovery
+
+Two layers protect the subscriber list (the one asset that can't be regenerated —
+Postmark doesn't store it):
+
+- **Layer 0 — managed backups.** `.do/app.yaml` sets the database to
+  `production: true`, so DigitalOcean takes automated **daily backups** with
+  **7-day point-in-time recovery**. This is the fast path for "oops, I deleted a
+  row" or a bad migration.
+- **Layer 1 — independent encrypted dumps** (this service). A `backup` worker
+  runs daily, exports `subscribers` + `issues` to JSON, encrypts it with a
+  public key (the service can encrypt but **never decrypt** its own backups), and
+  uploads it to DigitalOcean Spaces. This survives account compromise, an
+  accidental cluster deletion, or leaving DO entirely.
+
+### One-time setup
+
+1. Generate a keypair (do this locally; keep the private key offline):
+   ```bash
+   python -m app.backup keygen
+   ```
+2. Create a **Spaces bucket** and a **Spaces access key** in DigitalOcean.
+3. In the DO dashboard, set on the **backup worker**: `BACKUP_PUBLIC_KEY`
+   (the public key), `SPACES_BUCKET`, `SPACES_REGION`, and the secrets
+   `SPACES_KEY` / `SPACES_SECRET`.
+4. **Retention:** add a Spaces **lifecycle rule** to expire objects under
+   `newsletter-backups/` after e.g. 30 days — old encrypted PII should age out.
+
+Take an ad-hoc backup any time with `python -m app.backup run`.
+
+### Restoring
+
+```bash
+# 1. Download the encrypted object from Spaces, then decrypt with your OFFLINE key:
+python -m app.backup decrypt --in newsletter-YYYYMMDD.json.nacl --out dump.json --key <base64-private-key>
+
+# 2. Load it into a database (schema first via `alembic upgrade head`):
+DATABASE_URL=... python -m app.backup restore --in dump.json
+```
+
+`restore` is idempotent for subscribers (matched by email), so it's safe to run
+against a partially-populated database. **Test a restore once after setup** — an
+untested backup isn't a backup.
+
 ## Environment variables
 
 See `.env.example` for the complete list with descriptions.

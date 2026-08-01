@@ -5,5 +5,6 @@
 
 ---
 You're receiving this because you subscribed at {{ site_name }} ({{ site_url }}).
-We don't track opens or clicks.
-Unsubscribe with one click: {{ unsubscribe_url }}
+We don't track opens or clicks and never sell or share your email.
+Unsubscribe with one click (deletes your email): {{ unsubscribe_url }}
+Privacy: {{ privacy_url }}

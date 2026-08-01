@@ -59,25 +59,20 @@ async def confirm(session: AsyncSession, email: str) -> Subscriber | None:
     return sub
 
 
-async def unsubscribe(session: AsyncSession, email: str) -> Subscriber | None:
+async def delete_by_email(session: AsyncSession, email: str) -> bool:
+    """Hard-delete a subscriber (right to erasure).
+
+    Used when someone unsubscribes or when Postmark reports an unsubscribe,
+    hard bounce, or spam complaint. We keep no record of the address afterward,
+    which is what the privacy statement promises. Returns True if a row was
+    removed. Idempotent — deleting an absent address is a no-op.
+    """
     sub = await get_by_email(session, email)
     if sub is None:
-        return None
-    if sub.status != SubscriberStatus.unsubscribed.value:
-        sub.status = SubscriberStatus.unsubscribed.value
-        sub.unsubscribed_at = _now()
-    return sub
-
-
-async def mark_status(session: AsyncSession, email: str, status: SubscriberStatus) -> Subscriber | None:
-    """Used by webhook sync for bounces/complaints."""
-    sub = await get_by_email(session, email)
-    if sub is None:
-        return None
-    sub.status = status.value
-    if status == SubscriberStatus.unsubscribed:
-        sub.unsubscribed_at = _now()
-    return sub
+        return False
+    await session.delete(sub)
+    await session.flush()
+    return True
 
 
 async def log_error(

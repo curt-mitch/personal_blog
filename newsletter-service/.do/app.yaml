@@ -56,11 +56,53 @@ services:
         scope: RUN_TIME
         value: https://curt-mitch.com
 
+# Daily encrypted backup to DO Spaces (Layer 1 disaster recovery). Shares the
+# image but overrides the command to run the scheduler instead of the web server.
+workers:
+  - name: backup
+    dockerfile_path: newsletter-service/Dockerfile
+    source_dir: newsletter-service
+    github:
+      repo: curt-mitch/personal_blog
+      branch: main
+      deploy_on_push: true
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    run_command: python -m app.backup schedule
+    envs:
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      - key: BACKUP_SCHEDULE
+        scope: RUN_TIME
+        value: "03:00" # UTC
+      - key: BACKUP_PUBLIC_KEY
+        scope: RUN_TIME
+        value: CHANGE_ME # public key from: python -m app.backup keygen
+      - key: SPACES_BUCKET
+        scope: RUN_TIME
+        value: CHANGE_ME
+      - key: SPACES_REGION
+        scope: RUN_TIME
+        value: nyc3
+      - key: SPACES_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: SPACES_SECRET
+        scope: RUN_TIME
+        type: SECRET
+
 databases:
   - name: db
     engine: PG
-    version: "16"
-    production: false # dev database; upgrade when the list grows
+    production: true
+    # A production DB attaches an EXISTING managed cluster (App Platform only
+    # auto-provisions dev databases). Create it first, e.g.:
+    #   doctl databases create newsletter-db --engine pg --version 16 \
+    #     --region nyc3 --size db-s-1vcpu-1gb --num-nodes 1
+    # Managed clusters get automated daily backups + 7-day point-in-time
+    # recovery (and cost more than the dev database).
+    cluster_name: newsletter-db
 
 domains:
   - domain: news.curt-mitch.com
