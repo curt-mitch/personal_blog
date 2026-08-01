@@ -38,7 +38,7 @@ export default function Follow() {
             .
           </p>
           <div className="mt-4">
-            <NewsletterSignup title="Subscribe by email" />
+            <NewsletterSignup title="Subscribe by email" stacked />
           </div>
         </section>
 

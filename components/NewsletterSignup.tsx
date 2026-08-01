@@ -14,7 +14,15 @@ const NEWSLETTER_URL = process.env.NEXT_PUBLIC_NEWSLETTER_URL
  * The markup mirrors the portable HTMX partial served at the service's `/embed`
  * so a future HTMX site can drop in the same form.
  */
-const NewsletterSignup = ({ title = 'Subscribe to the newsletter' }: { title?: string }) => {
+const NewsletterSignup = ({
+  title = 'Subscribe to the newsletter',
+  stacked = false,
+}: {
+  title?: string
+  // stacked: email input on its own row above a normal-width button (used on the
+  // Follow page). Default is the compact inline input + button used elsewhere.
+  stacked?: boolean
+}) => {
   const inputEl = useRef<HTMLInputElement>(null)
   const honeypotEl = useRef<HTMLInputElement>(null)
   const [error, setError] = useState(false)
@@ -58,7 +66,10 @@ const NewsletterSignup = ({ title = 'Subscribe to the newsletter' }: { title?: s
   return (
     <div>
       <div className="pb-1 text-lg font-semibold text-gray-800 dark:text-gray-100">{title}</div>
-      <form className="flex flex-col sm:flex-row" onSubmit={subscribe}>
+      <form
+        className={stacked ? 'flex flex-col' : 'flex flex-col sm:flex-row'}
+        onSubmit={subscribe}
+      >
         <div>
           <label htmlFor="email-input">
             <span className="sr-only">Email address</span>
@@ -85,9 +96,11 @@ const NewsletterSignup = ({ title = 'Subscribe to the newsletter' }: { title?: s
           aria-hidden="true"
           className="absolute left-[-9999px] h-px w-px opacity-0"
         />
-        <div className="mt-2 flex w-full rounded-md shadow-sm sm:ml-3 sm:mt-0">
+        <div className={stacked ? 'mt-3' : 'mt-2 flex w-full rounded-md shadow-sm sm:ml-3 sm:mt-0'}>
           <button
-            className={`bg-primary-500 w-full rounded-md px-4 py-2 font-medium text-white sm:py-0 ${
+            className={`bg-primary-500 rounded-md py-2 font-medium text-white ${
+              stacked ? 'px-6' : 'w-full px-4 sm:py-0'
+            } ${
               subscribed ? 'cursor-default' : 'hover:bg-primary-700 dark:hover:bg-primary-400'
             } focus:ring-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:ring-offset-black`}
             type="submit"
