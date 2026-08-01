@@ -68,9 +68,8 @@ export default function Privacy() {
             disaster recovery and rotated out on a short schedule.
           </li>
           <li>
-            <strong>Security logs:</strong> the mail service keeps short-lived request logs to
-            catch abuse, but your IP address is stored only as a one-way keyed hash — never in the
-            clear.
+            <strong>Security logs:</strong> the mail service keeps short-lived request logs to catch
+            abuse, but your IP address is stored only as a one-way keyed hash — never in the clear.
           </li>
         </ul>
 
