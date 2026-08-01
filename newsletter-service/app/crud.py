@@ -42,7 +42,6 @@ async def upsert_pending(session: AsyncSession, email: str, source: str | None) 
         session.add(sub)
     elif sub.status != SubscriberStatus.confirmed.value:
         sub.status = SubscriberStatus.pending.value
-        sub.unsubscribed_at = None
         if source:
             sub.source = source
     await session.flush()

@@ -8,11 +8,11 @@ from app.db import Base
 
 
 class SubscriberStatus(str, enum.Enum):
+    # A subscriber is only ever pending or confirmed — unsubscribes, bounces, and
+    # spam complaints hard-delete the row (see crud.delete_by_email), so there are
+    # no terminal states to store.
     pending = "pending"
     confirmed = "confirmed"
-    unsubscribed = "unsubscribed"
-    bounced = "bounced"
-    complained = "complained"
 
 
 class Subscriber(Base):
@@ -29,7 +29,6 @@ class Subscriber(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    unsubscribed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     confirmation_sent_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

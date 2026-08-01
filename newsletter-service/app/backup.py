@@ -33,7 +33,7 @@ logger = get_logger("newsletter.backup")
 
 _SUBSCRIBER_FIELDS = [
     "id", "email", "status", "source",
-    "created_at", "confirmed_at", "unsubscribed_at", "confirmation_sent_at",
+    "created_at", "confirmed_at", "confirmation_sent_at",
 ]
 _ISSUE_FIELDS = ["id", "subject", "recipient_count", "sent_at"]
 
