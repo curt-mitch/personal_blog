@@ -2,7 +2,7 @@
 # Create the app with:  doctl apps create --spec .do/app.yaml
 # Then set the SECRET-scoped env values in the DO dashboard (or via `doctl apps update`).
 name: newsletter
-region: nyc
+region: sfo
 services:
   - name: web
     dockerfile_path: newsletter-service/Dockerfile
@@ -84,7 +84,7 @@ workers:
         value: CHANGE_ME
       - key: SPACES_REGION
         scope: RUN_TIME
-        value: nyc3
+        value: sfo3
       - key: SPACES_KEY
         scope: RUN_TIME
         type: SECRET
@@ -99,7 +99,7 @@ databases:
     # A production DB attaches an EXISTING managed cluster (App Platform only
     # auto-provisions dev databases). Create it first, e.g.:
     #   doctl databases create newsletter-db --engine pg --version 16 \
-    #     --region nyc3 --size db-s-1vcpu-1gb --num-nodes 1
+    #     --region sfo3 --size db-s-1vcpu-1gb --num-nodes 1
     # Managed clusters get automated daily backups + 7-day point-in-time
     # recovery (and cost more than the dev database).
     cluster_name: newsletter-db
