@@ -1,5 +1,6 @@
 import base64
 import secrets
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -39,8 +40,27 @@ SYSTEM_ERROR_MESSAGE = (
     "please try again later."
 )
 
+# Config the web service must have to run safely. Validated at startup so a
+# misconfigured deploy fails fast instead of, e.g., signing tokens with an empty
+# key. (DATABASE_URL is enforced separately by the Settings schema.)
+_WEB_REQUIRED = (
+    "secret_key",
+    "webhook_secret",
+    "postmark_server_token",
+    "from_email",
+    "site_url",
+    "public_base_url",
+)
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    get_settings().require(*_WEB_REQUIRED)
+    yield
+
+
 limiter = Limiter(key_func=get_remote_address)
-app = FastAPI(title="Newsletter Service", docs_url=None, redoc_url=None)
+app = FastAPI(title="Newsletter Service", docs_url=None, redoc_url=None, lifespan=_lifespan)
 app.state.limiter = limiter
 
 _settings = get_settings()

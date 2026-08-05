@@ -25,7 +25,7 @@ from nacl.public import PrivateKey, PublicKey, SealedBox
 from sqlalchemy import select
 
 from app.config import Settings, get_settings
-from app.db import SessionLocal
+from app.db import get_sessionmaker
 from app.logging_config import configure_logging, get_logger
 from app.models import Issue, Subscriber
 
@@ -76,6 +76,11 @@ def unseal(blob: bytes, private_key_b64: str) -> bytes:
 
 
 def _spaces_client(settings: Settings):
+    # This talks to DigitalOcean Spaces, NOT AWS. Spaces is S3-API-compatible, so
+    # boto3 (the standard S3 client) is the idiomatic way to use it: `endpoint_url`
+    # points every request at DO (https://<region>.digitaloceanspaces.com), and the
+    # `aws_access_key_id` / `aws_secret_access_key` params are just boto3's names —
+    # they hold your Spaces key/secret, not AWS credentials.
     import boto3  # imported lazily so decrypt/keygen work without boto3 configured
 
     return boto3.client(
@@ -111,7 +116,7 @@ def _require(settings: Settings) -> None:
 async def run_backup(settings: Settings) -> str:
     """Take one backup: export -> seal -> upload. Returns the object key."""
     _require(settings)
-    async with SessionLocal() as session:
+    async with get_sessionmaker()() as session:
         export = await build_export(session)
     plaintext = serialize(export)
     blob = seal(plaintext, settings.backup_public_key)
@@ -233,16 +238,17 @@ def main() -> None:
     p_res.add_argument("--in", dest="infile", required=True)
 
     args = parser.parse_args()
-    settings = get_settings()
 
+    # keygen/decrypt run offline and need no configuration, so only load settings
+    # (which requires DATABASE_URL) for the commands that actually touch the service.
     if args.command == "keygen":
         _cmd_keygen()
-    elif args.command == "run":
-        asyncio.run(run_backup(settings))
-    elif args.command == "schedule":
-        asyncio.run(run_scheduler(settings))
     elif args.command == "decrypt":
         _cmd_decrypt(args)
+    elif args.command == "run":
+        asyncio.run(run_backup(get_settings()))
+    elif args.command == "schedule":
+        asyncio.run(run_scheduler(get_settings()))
     elif args.command == "restore":
         export = json.loads(Path(args.infile).read_text())
         result = asyncio.run(_restore_entrypoint(export))
@@ -250,7 +256,7 @@ def main() -> None:
 
 
 async def _restore_entrypoint(export: dict) -> dict:
-    async with SessionLocal() as session:
+    async with get_sessionmaker()() as session:
         return await restore(session, export)
 
 

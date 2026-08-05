@@ -26,6 +26,24 @@ def _from(settings: Settings) -> str:
     return f"{settings.from_name} <{settings.from_email}>" if settings.from_name else settings.from_email
 
 
+async def _post(path: str, json: Any, settings: Settings, timeout: float) -> Any:
+    """POST to Postmark and return parsed JSON, raising PostmarkError for any
+    failure — HTTP status >= 400, transport errors (timeout/connection), or a
+    non-JSON body. This makes PostmarkError the single exception callers handle.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(f"{API_BASE}{path}", json=json, headers=_headers(settings))
+    except httpx.HTTPError as exc:
+        raise PostmarkError(f"Postmark request failed: {exc}") from exc
+    if resp.status_code >= 400:
+        raise PostmarkError(f"Postmark {resp.status_code}: {resp.text}")
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise PostmarkError(f"Postmark returned a non-JSON response: {exc}") from exc
+
+
 async def send_transactional(
     *,
     to: str,
@@ -50,13 +68,7 @@ async def send_transactional(
     if settings.reply_to_email:
         payload["ReplyTo"] = settings.reply_to_email
 
-    async with httpx.AsyncClient(timeout=15) as client:
-        resp = await client.post(
-            f"{API_BASE}/email", json=payload, headers=_headers(settings)
-        )
-    if resp.status_code >= 400:
-        raise PostmarkError(f"Postmark {resp.status_code}: {resp.text}")
-    return resp.json()
+    return await _post("/email", payload, settings, timeout=15)
 
 
 def build_broadcast_message(
@@ -93,10 +105,4 @@ async def send_batch(
     settings = settings or get_settings()
     if len(messages) > BATCH_LIMIT:
         raise PostmarkError(f"batch exceeds Postmark limit of {BATCH_LIMIT}")
-    async with httpx.AsyncClient(timeout=30) as client:
-        resp = await client.post(
-            f"{API_BASE}/email/batch", json=messages, headers=_headers(settings)
-        )
-    if resp.status_code >= 400:
-        raise PostmarkError(f"Postmark {resp.status_code}: {resp.text}")
-    return resp.json()
+    return await _post("/email/batch", messages, settings, timeout=30)

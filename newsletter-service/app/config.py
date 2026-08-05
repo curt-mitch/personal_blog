@@ -13,30 +13,38 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # Database
-    database_url: str = "postgresql+asyncpg://newsletter:newsletter@localhost:5432/newsletter"
+    # Database. REQUIRED (no default) — a missing DATABASE_URL fails fast at
+    # startup instead of silently falling back. Local dev sets it in .env
+    # (see .env.example); the DO spec binds it to the managed cluster.
+    database_url: str
 
-    # Postmark
-    postmark_server_token: str = "POSTMARK_API_TEST"
+    # Postmark. postmark_server_token has no default so an unset token fails fast
+    # rather than silently sending via the sandbox; use POSTMARK_API_TEST in .env
+    # for local dev. Stream names are the same across environments.
+    postmark_server_token: str = ""
     postmark_transactional_stream: str = "outbound"
     postmark_broadcast_stream: str = "broadcast"
-    from_email: str = "newsletter@curt-mitch.com"
-    from_name: str = "A Marvelous Balance"
+    from_email: str = ""  # environment-specific; set via FROM_EMAIL
+    from_name: str = "A Marvelous Balance"  # brand string (same everywhere)
     reply_to_email: str | None = None
     # If set, system errors send a best-effort alert email here.
     admin_email: str | None = None
 
-    # Security
-    secret_key: str = "change-me"
-    webhook_secret: str = "change-me-too"
+    # Security — no defaults so unset/placeholder secrets fail fast (validated for
+    # the web service at startup, see require()).
+    secret_key: str = ""
+    webhook_secret: str = ""
 
-    # URLs / CORS
+    # URLs / CORS. Defaults are LOCAL-DEV only. Production origins must be set via
+    # the ALLOWED_ORIGINS env var (the DO spec sets https://curt-mitch.com) — we
+    # deliberately don't bake the prod domain in, so a missing config fails
+    # visibly (the real site's requests get blocked) instead of silently working.
     public_base_url: str = "http://localhost:8000"
-    allowed_origins: str = "http://localhost:3000,https://curt-mitch.com"
+    allowed_origins: str = "http://localhost:3000"
 
     # Branding
-    site_name: str = "A Marvelous Balance"
-    site_url: str = "https://curt-mitch.com"
+    site_name: str = "A Marvelous Balance"  # brand string (same everywhere)
+    site_url: str = ""  # environment-specific; set via SITE_URL
 
     # Backups (Layer 1: encrypted logical dumps to object storage)
     backup_public_key: str | None = None  # base64 NaCl X25519 public key (encrypt-only)
@@ -94,6 +102,19 @@ class Settings(BaseSettings):
     @property
     def confirm_token_max_age_seconds(self) -> int:
         return self.confirm_token_max_age_hours * 3600
+
+    def require(self, *names: str) -> None:
+        """Fail fast if any named setting is empty/unset.
+
+        Used per-component (web startup, send CLI) so each entry point validates
+        only what it actually needs — the backup worker, for instance, doesn't
+        require the Postmark token or signing secrets.
+        """
+        missing = [n for n in names if not getattr(self, n, None)]
+        if missing:
+            raise RuntimeError(
+                "Missing required configuration: " + ", ".join(sorted(missing))
+            )
 
     @property
     def spaces_endpoint_url(self) -> str | None:

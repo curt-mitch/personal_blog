@@ -5,6 +5,8 @@ os.environ.setdefault("SECRET_KEY", "test-secret-key-please-ignore")
 os.environ.setdefault("WEBHOOK_SECRET", "test-webhook-secret")
 os.environ.setdefault("PUBLIC_BASE_URL", "http://testserver")
 os.environ.setdefault("POSTMARK_SERVER_TOKEN", "POSTMARK_API_TEST")
+os.environ.setdefault("FROM_EMAIL", "newsletter@example.com")
+os.environ.setdefault("SITE_URL", "https://example.com")
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
 
 import pytest  # noqa: E402

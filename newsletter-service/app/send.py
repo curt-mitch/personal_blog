@@ -27,11 +27,11 @@ from markdown_it import MarkdownIt
 
 from app import crud
 from app.config import Settings, get_settings
-from app.db import SessionLocal
+from app.db import get_sessionmaker
 from app.emails import issue_email
 from app.feed import fetch_feed
 from app.models import Issue
-from app.postmark import BATCH_LIMIT, build_broadcast_message, send_batch
+from app.postmark import BATCH_LIMIT, PostmarkError, build_broadcast_message, send_batch
 from app.tokens import PURPOSE_UNSUBSCRIBE, make_token
 
 _md = MarkdownIt("commonmark", {"html": False, "linkify": True, "typographer": True})
@@ -73,7 +73,7 @@ async def run(
     test_email: str | None,
     settings: Settings,
 ) -> int:
-    async with SessionLocal() as session:
+    async with get_sessionmaker()() as session:
         if test_email:
             recipients = [test_email.lower()]
         else:
@@ -101,6 +101,7 @@ async def run(
 
         sent = 0
         failed = 0
+        aborted = False
         for batch in _chunk(recipients, BATCH_LIMIT):
             messages = []
             for email in batch:
@@ -122,7 +123,14 @@ async def run(
                         settings=settings,
                     )
                 )
-            results = await send_batch(messages, settings=settings)
+            try:
+                results = await send_batch(messages, settings=settings)
+            except PostmarkError as exc:
+                # A whole-batch failure (HTTP error / timeout). Stop and report
+                # progress rather than crashing with a traceback mid-broadcast.
+                print(f"  BATCH FAILED after {sent} sent: {exc}", file=sys.stderr)
+                aborted = True
+                break
             for email, result in zip(batch, results):
                 if result.get("ErrorCode", 0) == 0:
                     sent += 1
@@ -130,12 +138,13 @@ async def run(
                     failed += 1
                     print(f"  FAILED {email}: {result.get('Message')}", file=sys.stderr)
 
-        print(f"Done. Sent={sent} Failed={failed}")
+        print(f"Done. Sent={sent} Failed={failed}" + (" (ABORTED)" if aborted else ""))
 
+        # Record the issue if anything went out, even on a partial/aborted send.
         if not test_email and sent:
             session.add(Issue(subject=subject, recipient_count=sent))
             await session.commit()
-        return 0 if failed == 0 else 1
+        return 0 if failed == 0 and not aborted else 1
 
 
 def main() -> None:
@@ -157,6 +166,9 @@ def main() -> None:
             parser.error(f"body file not found: {args.body}")
 
     settings = get_settings()
+    # Fail fast if the config a send needs is missing (DATABASE_URL is enforced by
+    # the Settings schema when get_settings() runs).
+    settings.require("postmark_server_token", "secret_key", "from_email", "site_url", "public_base_url")
     subject, content_html, content_text = asyncio.run(resolve_content(args, settings))
 
     exit_code = asyncio.run(
