@@ -1,0 +1,109 @@
+# DigitalOcean App Platform spec.
+# Create the app with:  doctl apps create --spec .do/app.yaml
+# Then set the SECRET-scoped env values in the DO dashboard (or via `doctl apps update`).
+name: newsletter
+region: sfo
+services:
+  - name: web
+    dockerfile_path: newsletter-service/Dockerfile
+    source_dir: newsletter-service
+    github:
+      repo: curt-mitch/personal_blog
+      branch: main
+      deploy_on_push: true
+    http_port: 8000
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    health_check:
+      http_path: /healthz
+    routes:
+      - path: /
+    envs:
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL} # bound to the managed DB below
+      - key: POSTMARK_SERVER_TOKEN
+        scope: RUN_TIME
+        type: SECRET
+      - key: SECRET_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: WEBHOOK_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      - key: POSTMARK_TRANSACTIONAL_STREAM
+        scope: RUN_TIME
+        value: outbound
+      - key: POSTMARK_BROADCAST_STREAM
+        scope: RUN_TIME
+        value: broadcast
+      - key: FROM_EMAIL
+        scope: RUN_TIME
+        value: newsletter@curt-mitch.com
+      - key: FROM_NAME
+        scope: RUN_TIME
+        value: A Marvelous Balance
+      - key: PUBLIC_BASE_URL
+        scope: RUN_TIME
+        value: https://news.curt-mitch.com
+      - key: ALLOWED_ORIGINS
+        scope: RUN_TIME
+        value: https://curt-mitch.com
+      - key: SITE_NAME
+        scope: RUN_TIME
+        value: A Marvelous Balance
+      - key: SITE_URL
+        scope: RUN_TIME
+        value: https://curt-mitch.com
+
+# Daily encrypted backup to DO Spaces (Layer 1 disaster recovery). Shares the
+# image but overrides the command to run the scheduler instead of the web server.
+workers:
+  - name: backup
+    dockerfile_path: newsletter-service/Dockerfile
+    source_dir: newsletter-service
+    github:
+      repo: curt-mitch/personal_blog
+      branch: main
+      deploy_on_push: true
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    run_command: python -m app.backup schedule
+    envs:
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      - key: BACKUP_SCHEDULE
+        scope: RUN_TIME
+        value: "03:00" # UTC
+      - key: BACKUP_PUBLIC_KEY
+        scope: RUN_TIME
+        value: CHANGE_ME # public key from: python -m app.backup keygen
+      - key: SPACES_BUCKET
+        scope: RUN_TIME
+        value: CHANGE_ME
+      - key: SPACES_REGION
+        scope: RUN_TIME
+        value: sfo3
+      - key: SPACES_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: SPACES_SECRET
+        scope: RUN_TIME
+        type: SECRET
+
+databases:
+  - name: db
+    engine: PG
+    production: true
+    # A production DB attaches an EXISTING managed cluster (App Platform only
+    # auto-provisions dev databases). Create it first, e.g.:
+    #   doctl databases create newsletter-db --engine pg --version 16 \
+    #     --region sfo3 --size db-s-1vcpu-1gb --num-nodes 1
+    # Managed clusters get automated daily backups + 7-day point-in-time
+    # recovery (and cost more than the dev database).
+    cluster_name: newsletter-db
+
+domains:
+  - domain: news.curt-mitch.com
+    type: PRIMARY

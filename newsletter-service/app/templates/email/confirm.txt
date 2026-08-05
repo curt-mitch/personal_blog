@@ -1,0 +1,11 @@
+Confirm your subscription to {{ site_name }}
+
+Thanks for subscribing. Please confirm your email address to start receiving new posts:
+
+{{ confirm_url }}
+
+A note on privacy: we don't track opens or clicks, and we never sell, share, or forward your
+email. It's used only to send you posts, and unsubscribing (one click) permanently deletes it.
+Our privacy promise: {{ privacy_url }}
+
+If you didn't request this, you can safely ignore this email — you won't be subscribed.
