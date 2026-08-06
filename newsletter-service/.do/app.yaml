@@ -48,7 +48,8 @@ services:
         value: https://news.curt-mitch.com
       - key: ALLOWED_ORIGINS
         scope: RUN_TIME
-        value: https://curt-mitch.com
+        # apex 308-redirects to www, so the browser origin is www; allow both.
+        value: https://curt-mitch.com,https://www.curt-mitch.com
       - key: SITE_NAME
         scope: RUN_TIME
         value: A Marvelous Balance
