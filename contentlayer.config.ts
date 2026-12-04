@@ -1,5 +1,5 @@
 import { defineDocumentType, ComputedFields, makeSource } from 'contentlayer/source-files'
-import { writeFileSync } from 'fs'
+import { readFileSync, writeFileSync } from 'fs'
 import readingTime from 'reading-time'
 import GithubSlugger from 'github-slugger'
 import path from 'path'
@@ -152,8 +152,13 @@ export default makeSource({
       rehypePresetMinify,
     ],
   },
-  onSuccess: async (importData) => {
-    const { allBlogs } = await importData()
+  onSuccess: async () => {
+    // Read the generated JSON directly rather than via importData(): Node 22+ needs an
+    // import attribute for JSON modules, which the generated .mjs files omit (see the
+    // @contentlayer/core patch in .yarn/patches).
+    const allBlogs = JSON.parse(
+      readFileSync(path.join(root, '.contentlayer/generated/Blog/_index.json'), 'utf-8')
+    )
     createTagCount(allBlogs)
     createSearchIndex(allBlogs)
   },

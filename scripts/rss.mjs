@@ -1,4 +1,4 @@
-import { writeFileSync, mkdirSync } from 'fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'fs'
 import path from 'path'
 import GithubSlugger from 'github-slugger'
 import { escape } from 'pliny/utils/htmlEscaper.js'
@@ -7,7 +7,12 @@ import remarkGfm from 'remark-gfm'
 import remarkHtml from 'remark-html'
 import siteMetadata from '../data/siteMetadata.js'
 import tagData from '../app/tag-data.json' with { type: 'json' }
-import { allBlogs } from '../.contentlayer/generated/index.mjs'
+
+// Read generated JSON from disk: the generated .mjs files import JSON without an
+// import attribute (so Next 13 can compile them), which Node 22+ rejects.
+const allBlogs = JSON.parse(
+  readFileSync(new URL('../.contentlayer/generated/Blog/_index.json', import.meta.url), 'utf-8')
+)
 
 // Render a post's raw markdown body to HTML for <content:encoded>. MDX-only
 // syntax (import/export lines) is stripped first; any JSX components degrade to

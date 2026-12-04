@@ -1,0 +1,15 @@
+diff --git a/dist/generation/generate-dotpkg.js b/dist/generation/generate-dotpkg.js
+--- a/dist/generation/generate-dotpkg.js
++++ b/dist/generation/generate-dotpkg.js
+@@ -45,7 +45,10 @@ const writeFilesForCache = ({ config, cache, schemaDef, targetPath, generationOp
+     const [nodeVersionMajor, nodeVersionMinor] = yield* $(T.succeedWith(() => process.versions.node.split('.').map((_) => parseInt(_, 10))));
+     // NOTE Type assert statements for `.json` files are neccessary from Node v16.14 onwards
+     const needsJsonAssertStatement = nodeVersionMajor > 16 || (nodeVersionMajor === 16 && nodeVersionMinor >= 14);
+-    const assertStatement = needsJsonAssertStatement ? ` assert { type: 'json' }` : '';
++    // PATCHED: Node 22+ removed `assert {}` and Next 13's SWC can't parse `with {}`,
++    // so emit no import attribute. The generated files are only consumed by webpack;
++    // Node-side code reads the generated JSON from disk instead.
++    const assertStatement = '';
+     const typeNameField = generationOptions.options.fieldOptions.typeFieldName;
+     const dataBarrelFiles = documentDefs.map((docDef) => ({
+         content: makeDataExportFile({

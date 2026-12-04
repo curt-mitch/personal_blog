@@ -1555,6 +1555,35 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@contentlayer/core@patch:@contentlayer/core@npm%3A0.3.4#./.yarn/patches/@contentlayer-core-npm-0.3.4-dd6645e9ec.patch::locator=tailwind-nextjs-starter-blog%40workspace%3A.":
+  version: 0.3.4
+  resolution: "@contentlayer/core@patch:@contentlayer/core@npm%3A0.3.4#./.yarn/patches/@contentlayer-core-npm-0.3.4-dd6645e9ec.patch::version=0.3.4&hash=b7f321&locator=tailwind-nextjs-starter-blog%40workspace%3A."
+  dependencies:
+    "@contentlayer/utils": 0.3.4
+    camel-case: ^4.1.2
+    comment-json: ^4.2.3
+    esbuild: 0.17.x || 0.18.x
+    gray-matter: ^4.0.3
+    mdx-bundler: ^9.2.1
+    rehype-stringify: ^9.0.3
+    remark-frontmatter: ^4.0.1
+    remark-parse: ^10.0.2
+    remark-rehype: ^10.1.0
+    source-map-support: ^0.5.21
+    type-fest: ^3.12.0
+    unified: ^10.1.2
+  peerDependencies:
+    esbuild: 0.17.x || 0.18.x
+    markdown-wasm: 1.x
+  peerDependenciesMeta:
+    esbuild:
+      optional: true
+    markdown-wasm:
+      optional: true
+  checksum: 1e886a02354acdd392dae966d12ef1b146877f4c2a2a254e31d3722d1dfefaf1b2f3b174eb6a6fd96fcb463d1a6e121be23e8d12bdc64bae642af0d52c2365c4
+  languageName: node
+  linkType: hard
+
 "@contentlayer/source-files@npm:0.3.4":
   version: 0.3.4
   resolution: "@contentlayer/source-files@npm:0.3.4"
