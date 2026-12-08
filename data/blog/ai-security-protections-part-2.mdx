@@ -1,0 +1,59 @@
+---
+title: 'How to Protect Your Online Life in the Age of AI - Part 2'
+date: '2026-12-7'
+tags: ['cybersecurity', 'AI']
+draft: false
+summary: 'Tools and Techniques for Interacting with AI Systems'
+---
+Last week I posted about the security risks from the proliferation of AI-enabling hacking and cybercrime. But in addition to enabling these activities, I should mention that AI chatbots have some vulnerabilities and risks as well, though how to handle them is different from typical cybersecurity advice.
+
+## The Risks of Using AI
+
+Another name for these AI systems is LLMs, or "large language models." That means they're good at reproducing human language and are designed in a way to make you think you're having a conversation with a person, or something person-*like*. But they're often not so great at math and they don't have an understanding of concepts like "truth" or "fairness" in the way that humans do, and this is why they can "hallucinate" or seem to make things up. You may have seen stories of lawyers being [penalized by courts](https://apnews.com/article/artificial-intelligence-general-news-california-courts-854e31420843daddfee622002d49338b) because they had a chatbot/LLM write their legal briefing which contained the wrong or even made-up legal citations. Worse, there can be more serious consequences like chatbots convincing people to [alter their medication](https://techcrunch.com/2026/10/27/parents-sue-openai-alleging-gpt-4o-coached-their-daughter-off-seizure-medication/) without professional guidance, or even to [commit suicide](https://apnews.com/article/chatbot-ai-lawsuit-suicide-teen-artificial-intelligence-9d48adc572100822fdbc3c90d1456bd0) .
+
+In addition to LLMs, you may have heard of "AI agents" or just "agents" which are LLMs with special tools added that allow them to interact with other software or hardware, such as a web browser or your smart phone. Agents can enlarge the "attack surface" of an AI system, which means that using them can pose a bigger risk that something goes wrong.
+
+## Developing a New Mindset for Using AI
+
+I'm not saying that LLMs and agents can't be useful. But remember that they're designed to mimic human language and to keep users engaged. Be extra careful with sensitive topics like medical topics and medication, financial and legal advice, and emotionally-distressing topics that are often discussed with therapists and pyschologists.
+
+Remember this list of suggestions for having better interactions with chatbots and AI systems:
+1. **Ask the chatbot to provide references, then double-check those references** - You can often instruct a chatbot to give you references for the topics it generates text and summaries about, but you should absolutely double- and triple-check the sources on your own. Even if a chatbot tells you it got data from a website, it won't necessarily know if that website itself is a reputable source (remember that chatbots don't have a sense for "truth"), and sometimes it can provide the correct web page or other reference but still pull the wrong information from it. Google's AI search can be particularly bad, confidently giving users incorrect "facts" and quotes about people and organizations.
+2. **Always verify specific numbers** - If you're using chatbots to perform math or citing other specific numbers like the price of something or a tax rate, ask the chatbot to show the calculations it used. The AI companies have improved how their chatbots perform calculations, usually by having the LLM write the numbers and then hand it off to a calculator to perform the calculation itself, but having the chatbot "show its work" can help both you and the chatbot spot any errors.
+3. **Avoid writing or uploading sensitive information** - Avoid sharing information with LLMs that you wouldn't share with a stranger, including information that can personally identify you (name, address) and information of a medical, financial, or legel nature. Keep in mind that nearly all AI services (not just chatbots but also meeting recorders and some spellcheckers) have terms and conditions that let them keep any data or information you share with them. Some AI services that have gone out of business are nonetheless [trying to sell the private conversations users had with their chatbots](https://futurism.com/artificial-intelligence/bankrupt-chatbot-startup-sell-child-data). Even with the data is not outright sold to another party, it can also be leaked or stolen, and some AI agents in particular can be prone to [telling someone else sensitive details about you](https://techcrunch.com/2026/11/19/metas-ai-agent-muse-is-mixing-up-conversations-and-exposing-private-data-report-says/).
+
+## Discovering what LLMs have Learned About You
+
+OpenAI and Anthropic have features that allow you to download the data that has been collected about you. I encourage you to export your data to see all of the things you may have shared. Here's a tutorial for getting a data export from OpenAI: [https://dataconomy.com/2026/11/23/export-chatgpt-conversation-data-pdf/](https://dataconomy.com/2026/11/23/export-chatgpt-conversation-data-pdf/), and here's one for Anthropic: [https://privacy.claude.com/en/articles/9450526-export-your-claude-data](https://privacy.claude.com/en/articles/9450526-export-your-claude-data).
+
+But if you just want to ask the chatbot directly, you can give it something like this prompt[^1]:
+
+```text
+Share any context you've learned about me from stored memory (if enabled) and past conversations. Output everything in a single code block so I can easily copy it.
+
+Format each entry as: [date saved, if available] - memory content.
+
+Make sure to cover all of the following — preserve my words verbatim where possible:
+
+- Personal details: name, location, job, family & friends, interests.
+
+- Projects, goals, and recurring topics.
+
+- Inferences you've made based on any of the information I have shared.
+
+- Any documents I have uploaded or copy-pasted.
+
+- Instructions I've given you about how to respond (tone, format, style, 'always do X', 'never do Y').
+
+- Preferences and corrections I've made to your behavior.
+
+- Any other stored context not covered above. Do not summarize, group, or omit any entries.
+
+After the code block, confirm whether that is the complete set or if any additional data points remain.
+```
+
+If the response to this prompt is unsettling, you can consider using a [more private LLM service](https://greycoder.com/private-ai-comparison-maple-proton-lumo-and-perplexity-incognito-mode/) that stores little or no data about your sessions. You can also use a fully-private LLM that [runs on your local computer](https://www.privacyguides.org/en/ai-chat/) (i.e., not in the cloud), though this does require a more powerful computer than a typical mobile device or entry-level laptop.
+
+There's no doubt that LLMs and AI agents are powerful tools. With the right approach there is a way to avoid becoming overdependent on them and maintaining a comfortable degree of control over your data and privacy.
+
+[^1]: This prompt was inspired by this article: [This prompt reveals what your AI knows about you](https://www.pcworld.com/article/3075350/this-prompt-reveals-what-your-ai-knows-about-you.html).
